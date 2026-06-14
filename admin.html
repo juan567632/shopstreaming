@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - SHOPSTRAMING</title>
+    <style>
+        body { font-family: system-ui; background: #020617; color: white; padding: 2rem; }
+        .panel { background: #0f172a; padding: 1.5rem; border-radius: 1rem; border: 1px solid #1e293b; margin-bottom: 2rem; }
+        .btn { background: #3b82f6; color: white; padding: 0.5rem; border: none; border-radius: 0.5rem; cursor: pointer; }
+        .img-preview { width: 50px; height: 50px; object-fit: cover; }
+    </style>
+</head>
+<body>
+    <script>
+        const session = JSON.parse(localStorage.getItem('currentUser'));
+        if(!session || session.role !== 'admin') window.location.href = 'index.html';
+    </script>
+    <h1>Panel de Control</h1>
+    <button class="btn" style="background:#ef4444" onclick="logout()">Cerrar Sesión</button>
+    <a href="index.html" class="btn">Volver a SHOPSTRAMING</a>
+    <div class="panel">
+        <h3>Agregar Producto</h3>
+        <input type="text" id="name" placeholder="Nombre">
+        <input type="number" id="price" placeholder="Precio">
+        <input type="file" id="image" accept="image/*">
+        <button class="btn" onclick="addProduct()">Guardar Producto</button>
+    </div>
+    <table id="prod-list" style="width:100%; text-align:left;"></table>
+    <div class="panel">
+        <h3>Gestión de Usuarios</h3>
+        <div id="u-list"></div>
+    </div>
+    <script>
+        let prods = JSON.parse(localStorage.getItem('nexstore_products')) || [];
+        let users = JSON.parse(localStorage.getItem('nexstore_users')) || [];
+        function render() {
+            document.getElementById('prod-list').innerHTML = prods.map(x => `<tr><td><img src="${x.image}" class="img-preview"></td><td>${x.name}</td><td>$${x.price}</td><td><button onclick="del(${x.id})">Borrar</button></td></tr>`).join('');
+            document.getElementById('u-list').innerHTML = users.map(u => `<p>${u.name} - ${u.active ? '✅ Permitido' : '❌ Bloqueado'} <button onclick="toggle(${u.id})">Cambiar Acceso</button></p>`).join('');
+        }
+        function addProduct() {
+            const file = document.getElementById('image').files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                prods.push({id: Date.now(), name: document.getElementById('name').value, price: document.getElementById('price').value, image: e.target.result});
+                localStorage.setItem('nexstore_products', JSON.stringify(prods)); render();
+            };
+            reader.readAsDataURL(file);
+        }
+        function toggle(id) { users = users.map(u => u.id === id ? {...u, active: !u.active} : u); localStorage.setItem('nexstore_users', JSON.stringify(users)); render(); }
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+        function del(id) { prods = prods.filter(x => x.id !== id); localStorage.setItem('nexstore_products', JSON.stringify(prods)); render(); }
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SHOPSTRAMING</title>
+    <style>
+        body { background: #020617; color: white; font-family: system-ui; padding: 2rem; text-align: center; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid #1e293b; }
+        .img-prod { width: 100%; height: 150px; object-fit: cover; }
+        select { padding: 0.5rem; border-radius: 5px; margin: 10px 0; background: #0f172a; color: white; border: 1px solid #3b82f6; }
+    </style>
+</head>
+<body>
+    <script>if(!localStorage.getItem('currentUser')) window.location.href = 'login.html';</script>
+    
+    <h1>SHOPSTRAMING</h1>
+    <button onclick="logout()" style="background:#ef4444; border:none; padding:0.5rem; color:white; border-radius:5px; cursor:pointer">Cerrar Sesión</button>
+    
+    <div class="grid" id="shop" style="margin-top:2rem"></div>
+    
+    <div id="cart" style="margin-top:2rem; background:#1e293b; padding:1rem; border-radius:10px;">
+        <h3>🛒 Carrito</h3>
+        <div id="cart-list"></div>
+        <p>Selecciona método de pago:</p>
+        <select id="pay-method">
+            <option value="Nequi">Nequi</option>
+            <option value="Daviplata">Daviplata</option>
+            <option value="Efectivo">Efectivo contra entrega</option>
+        </select>
+        <br>
+        <button onclick="checkout()" style="padding:1rem; margin-top:1rem; cursor:pointer; background:#10b981; border:none; color:white; border-radius:5px">Comprar por WhatsApp</button>
+    </div>
+
+    <script>
+        const prods = JSON.parse(localStorage.getItem('nexstore_products')) || [];
+        let cart = [];
+        
+        document.getElementById('shop').innerHTML = prods.map(x => `
+            <div class="card">
+                <img src="${x.image}" class="img-prod">
+                <h3>${x.name}</h3>
+                <p>$${x.price}</p>
+                <button onclick="addToCart('${x.name}', ${x.price})">Añadir al Carrito</button>
+            </div>
+        `).join('');
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            document.getElementById('cart-list').innerHTML += `<p>${name} - $${price}</p>`;
+            alert('Añadido a SHOPSTRAMING');
+        }
+
+        function checkout() {
+            if(cart.length === 0) return alert("Carrito vacío");
+            const method = document.getElementById('pay-method').value;
+            let msg = `Hola, quiero comprar: ` + cart.map(x => x.name).join(', ') + `.\n\nMétodo de pago: ${method}`;
+            window.open(`https://wa.me/573243036572?text=${encodeURIComponent(msg)}`);
+        }
+        
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+    </script>
+</body>
+</html>
